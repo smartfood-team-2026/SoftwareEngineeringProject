@@ -1,0 +1,1 @@
+packageSearchIndex = [{"l":"All Packages","u":"allpackages-index.html"},{"l":"smartfood.domain"},{"l":"smartfood.presentation"},{"l":"smartfood.service"},{"l":"smartfood.service.driver"},{"l":"smartfood.service.notification"},{"l":"smartfood.service.payment"},{"l":"smartfood.service.pricing"}];updateSearchResults();

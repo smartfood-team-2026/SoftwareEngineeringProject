@@ -1,0 +1,61 @@
+
+@startuml
+
+title Smart Food Delivery - Class Diagram
+
+package "smartfood.domain" {
+
+    class BicycleDriver
+    class CarDriver
+    class Customer
+    class Driver
+    class ElectricVehicleDriver
+    class ExpressOrder
+    class Manager
+    class MenuItem
+    class MotorcycleDriver
+    class Order
+    class OrderItem
+    class Restaurant
+    class ScheduledOrder
+    class StandardOrder
+    class User
+
+}
+
+BicycleDriver --|> Driver
+CarDriver --|> Driver
+ElectricVehicleDriver --|> Driver
+MotorcycleDriver --|> Driver
+
+Customer --|> User
+Manager --|> User
+
+StandardOrder --|> Order
+ExpressOrder --|> Order
+ScheduledOrder --|> Order
+
+Order --> Customer
+Order --> "0..1" Driver
+Order --> "0..*" OrderItem
+Order --> OrderObserver
+
+OrderItem --> "1" MenuItem
+Restaurant "1" o-- "0..*" MenuItem
+CustomerObserver ..|> OrderObserver
+DriverObserver ..|> OrderObserver
+
+RestaurantObserver ..|> OrderObserver
+
+package "smartfood.service.notification" {
+
+    class EmailService {
+        - username : String
+        - password : String
+        + EmailService()
+        + sendEmail(toEmail : String, subject : String, body : String) : void
+    }
+
+}
+
+@enduml

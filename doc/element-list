@@ -1,0 +1,7 @@
+smartfood.domain
+smartfood.presentation
+smartfood.service
+smartfood.service.driver
+smartfood.service.notification
+smartfood.service.payment
+smartfood.service.pricing
