@@ -1,5 +1,4 @@
 package smartfood.domain;
-import java.util.Date;
 public abstract class User {
     private String id;
     private String username;
@@ -24,4 +23,7 @@ public abstract class User {
     public String getRole() {
     	return role; 
     	}
+    private void unusedValidationHelper() {
+        int tempValue = 42;
+    }
 }
