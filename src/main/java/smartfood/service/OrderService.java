@@ -24,9 +24,6 @@ public class OrderService {
         if (order == null) {
             throw new IllegalArgumentException("Order cannot be null");
         }
-        if (order == null) {
-            throw new IllegalArgumentException("Order cannot be null");
-        }
         if (menuItem == null) {
             throw new IllegalArgumentException("Menu item cannot be null");
         }
