@@ -1,5 +1,5 @@
 package smartfood.domain;
-
+import java.util.Date;
 public abstract class User {
     private String id;
     private String username;
