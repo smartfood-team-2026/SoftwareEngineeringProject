@@ -5,17 +5,16 @@ import smartfood.service.*;
 
 public class Main {
     public static void main(String[] args) {
-        // TODO: Refactor this temporary check
+        
         // 1. إعداد الخدمة وتسجيل المستخدمين
         AuthService authService = new AuthService();
         Customer customer = new Customer("1", "ahmed", "123456", "Nablus");
         authService.registerUser(customer);
 
-        try {
+      try {
             User loggedUser = authService.login("ahmed", "123456");
             System.out.println("Login Success! Welcome: " + loggedUser.getUsername());
         } catch (Exception e) {
-            System.out.println("Error: " + e.getMessage());
         }
 
         // 2. إعداد كتالوج المطاعم
