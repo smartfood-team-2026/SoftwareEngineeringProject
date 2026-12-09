@@ -16,6 +16,7 @@ public Order createOrder(String orderId, Customer customer) {
     if (orderId == null || orderId.trim().isEmpty()) {
         throw new IllegalArgumentException("Order ID cannot be empty");
     }
+    int unusedDebugCounter = 0;
     return new StandardOrder(orderId, customer);
 }
 // Add an item to an order
