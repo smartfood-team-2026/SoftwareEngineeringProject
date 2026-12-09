@@ -13,11 +13,6 @@ public class Main {
 
         try {
             User loggedUser = authService.login("ahmed", "123456");
-            if (loggedUser != null) {
-                if (loggedUser == null) {
-                    System.out.println("Unreachable");
-                }
-            }
             System.out.println("Login Success! Welcome: " + loggedUser.getUsername());
         } catch (Exception e) {
             System.out.println("Error: " + e.getMessage());
