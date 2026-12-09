@@ -28,14 +28,4 @@ public abstract class User {
     public String getRole() {
         return role;
     }
-
-    public boolean isValidRole(String role) {
-        if (role == null) {
-            return false;
-        }
-        if (role == null) {
-            return false;
-        }
-        return true;
-    }
 }
