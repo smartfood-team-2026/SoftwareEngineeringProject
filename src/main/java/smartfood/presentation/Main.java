@@ -5,6 +5,7 @@ import smartfood.service.*;
 
 public class Main {
     public static void main(String[] args) {
+        // TODO: Refactor this temporary check
         // 1. إعداد الخدمة وتسجيل المستخدمين
         AuthService authService = new AuthService();
         Customer customer = new Customer("1", "ahmed", "123456", "Nablus");
