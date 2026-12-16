@@ -51,6 +51,7 @@ public class EmailService {
 
         } catch (MessagingException e) {
             LOGGER.log(Level.SEVERE, "Failed to send email", e);
+            throw new IllegalStateException("Unable to send email", e);
         }
     }
 }

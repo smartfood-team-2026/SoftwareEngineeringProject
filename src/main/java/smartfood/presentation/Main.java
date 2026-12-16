@@ -68,38 +68,35 @@ public class Main {
     }
 
     // تسجيل الدخول ومعالجة حالة النجاح والفشل
-    static void loginUser(
-            AuthService authService,
-            String username,
-            String password) {
 
-        try {
-            User loggedUser = authService.login(username, password);
+static void loginUser(
+        AuthService authService,
+        String username,
+        String password) {
+    handleLogin(authService, username, password);
+}
 
-            System.out.println(
-                    "Login Success! Welcome: "
-                            + loggedUser.getUsername()
-            );
+static void displayLoginResult(
+        AuthService authService,
+        String username,
+        String password) {
+    handleLogin(authService, username, password);
+}
 
-        } catch (Exception e) {
+private static void handleLogin(
+        AuthService authService,
+        String username,
+        String password) {
 
-            System.out.println("Error: " + e.getMessage());
-        }
-    }
-    static void displayLoginResult(
-            AuthService authService,
-            String username,
-            String password) {
+    try {
+        User loggedUser = authService.login(username, password);
 
-        try {
-            User loggedUser = authService.login(username, password);
-
-            System.out.println(
+        System.out.println(
                 "Login Success! Welcome: " + loggedUser.getUsername()
-            );
+        );
 
-        } catch (Exception e) {
-            System.out.println("Error: " + e.getMessage());
-        }
+    } catch (Exception e) {
+        System.out.println("Error: " + e.getMessage());
     }
+}
 }
