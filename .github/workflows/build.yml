@@ -3,8 +3,9 @@ name: SonarQube Analysis
 
 on:
   push:
-    branches:
-      - feature/Final
+ branches:
+  - feature/Final
+  - latest-version
   pull_request:
     types: [opened, synchronize, reopened]
 
