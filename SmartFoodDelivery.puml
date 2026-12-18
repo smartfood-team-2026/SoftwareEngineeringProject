@@ -3,59 +3,422 @@
 
 title Smart Food Delivery - Class Diagram
 
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam linetype ortho
+
+' =====================================
+' DOMAIN PACKAGE
+' =====================================
 package "smartfood.domain" {
 
-    class BicycleDriver
-    class CarDriver
-    class Customer
-    class Driver
-    class ElectricVehicleDriver
-    class ExpressOrder
-    class Manager
-    class MenuItem
-    class MotorcycleDriver
-    class Order
-    class OrderItem
-    class Restaurant
-    class ScheduledOrder
-    class StandardOrder
-    class User
+    abstract class User {
+        - id : String
+        - username : String
+        - password : String
+        - role : String
+        + User(id : String, username : String, password : String, role : String)
+        + getId() : String
+        + getUsername() : String
+        + getPassword() : String
+        + getRole() : String
+    }
 
+    class Customer {
+        - address : String
+        + Customer(id : String, username : String, password : String, address : String)
+        + getAddress() : String
+        + setAddress(address : String) : void
+    }
+
+    class Manager {
+        + Manager(id : String, username : String, password : String)
+    }
+
+    abstract class Driver {
+        - id : String
+        - name : String
+        - isAvailable : boolean
+        - currentLatitude : double
+        - currentLongitude : double
+        + Driver(id : String, name : String, currentLatitude : double, currentLongitude : double)
+        + getId() : String
+        + getName() : String
+        + isAvailable() : boolean
+        + setAvailable(available : boolean) : void
+        + getCurrentLatitude() : double
+        + getCurrentLongitude() : double
+        {abstract} + canHandleDistance(distanceInKm : double) : boolean
+        + getVehicleType() : String
+    }
+
+    class BicycleDriver {
+        {static} - MAX_DISTANCE_KM : double
+        + BicycleDriver(id : String, name : String, currentLatitude : double, currentLongitude : double)
+        + canHandleDistance(distanceInKm : double) : boolean
+        + getVehicleType() : String
+    }
+
+    class MotorcycleDriver {
+        + MotorcycleDriver(id : String, name : String, currentLatitude : double, currentLongitude : double)
+        + canHandleDistance(distanceInKm : double) : boolean
+        + getVehicleType() : String
+    }
+
+    class CarDriver {
+        + CarDriver(id : String, name : String, currentLatitude : double, currentLongitude : double)
+        + canHandleDistance(distanceInKm : double) : boolean
+        + getVehicleType() : String
+    }
+
+    class ElectricVehicleDriver {
+        - batteryLevel : double
+        + ElectricVehicleDriver(id : String, name : String, currentLatitude : double, currentLongitude : double, batteryLevel : double)
+        + getBatteryLevel() : double
+        + setBatteryLevel(batteryLevel : double) : void
+        + canHandleDistance(distanceInKm : double) : boolean
+        + getVehicleType() : String
+    }
+
+    class MenuItem {
+        - id : String
+        - name : String
+        - price : double
+        - available : boolean
+        + MenuItem(id : String, name : String, price : double, available : boolean)
+        + getId() : String
+        + getName() : String
+        + getPrice() : double
+        + isAvailable() : boolean
+        + setAvailable(available : boolean) : void
+    }
+
+    class Restaurant {
+        - id : String
+        - name : String
+        - open : boolean
+        - menu : List<MenuItem>
+        + Restaurant(id : String, name : String, open : boolean)
+        + getId() : String
+        + getName() : String
+        + isOpen() : boolean
+        + setOpen(open : boolean) : void
+        + getMenu() : List<MenuItem>
+        + addMenuItem(item : MenuItem) : void
+    }
+
+    class OrderItem {
+        - menuItem : MenuItem
+        - quantity : int
+        + OrderItem(menuItem : MenuItem, quantity : int)
+        + getMenuItem() : MenuItem
+        + getQuantity() : int
+        + getSubtotal() : double
+        + getTotalPrice() : double
+    }
+
+    abstract class Order {
+        - orderId : String
+        - customer : Customer
+        - driver : Driver
+        - items : List<OrderItem>
+        - status : String
+        - observers : List<OrderObserver>
+        + Order(orderId : String, customer : Customer)
+        + addItem(item : OrderItem) : void
+        + calculateTotalPrice() : double
+        + getTotalPrice() : double
+        + getTotal() : double
+        + getCalculatedTotal() : double
+        + addObserver(observer : OrderObserver) : void
+        + notifyObservers(message : String) : void
+        {abstract} + getOrderType() : String
+        + getOrderId() : String
+        + getCustomer() : Customer
+        + getDriver() : Driver
+        + setDriver(driver : Driver) : void
+        + getItems() : List<OrderItem>
+        + getStatus() : String
+        + setStatus(status : String) : void
+    }
+
+    class StandardOrder {
+        + StandardOrder(orderId : String, customer : Customer)
+        + getOrderType() : String
+        + calculateTotalPrice() : double
+    }
+
+    class ExpressOrder {
+        - expressFee : double
+        + ExpressOrder(orderId : String, customer : Customer, expressFee : double)
+        + getExpressFee() : double
+        + getOrderType() : String
+        + calculateTotalPrice() : double
+    }
+
+    class ScheduledOrder {
+        - scheduledTime : String
+        + ScheduledOrder(id : String, customer : Customer, scheduledTime : String)
+        + getScheduledTime() : String
+        + getOrderType() : String
+    }
 }
 
-BicycleDriver --|> Driver
-CarDriver --|> Driver
-ElectricVehicleDriver --|> Driver
-MotorcycleDriver --|> Driver
+' =====================================
+' SERVICE PACKAGE
+' =====================================
+package "smartfood.service" {
 
-Customer --|> User
-Manager --|> User
+    class AuthService {
+        - users : List<User>
+        + registerUser(user : User) : void
+        + login(username : String, password : String) : User
+    }
 
-StandardOrder --|> Order
-ExpressOrder --|> Order
-ScheduledOrder --|> Order
+    class OrderService {
+        + createOrder(orderId : String, customer : Customer) : Order
+        + addItem(order : Order, menuItem : MenuItem, quantity : int) : void
+        + calculateTotal(order : Order) : double
+    }
 
-Order --> Customer
-Order --> "0..1" Driver
-Order --> "0..*" OrderItem
-Order --> OrderObserver
+    class DeliveryService {
+        {static} - BASE_FEE : double
+        {static} - FEE_PER_KM : double
+        + calculateDeliveryFee(distanceKm : double) : double
+    }
 
-OrderItem --> "1" MenuItem
-Restaurant "1" o-- "0..*" MenuItem
-CustomerObserver ..|> OrderObserver
-DriverObserver ..|> OrderObserver
+    class RestaurantCatalogService {
+        - restaurants : List<Restaurant>
+        + addRestaurant(restaurant : Restaurant) : void
+        + getAvailableRestaurants() : List<Restaurant>
+        + getAvailableMenuItems(restaurant : Restaurant) : List<MenuItem>
+    }
 
-RestaurantObserver ..|> OrderObserver
+    interface DateTimeProvider {
+        + getCurrentDateTime() : LocalDateTime
+    }
+}
 
+' =====================================
+' DRIVER STRATEGY PACKAGE
+' =====================================
+package "smartfood.service.driver" {
+
+    interface DriverSelectionStrategy {
+        + selectDriver(availableDrivers : List<Driver>, order : Order, deliveryDistanceKm : double) : Driver
+        + selectDriver(drivers : List<Driver>, orderLatitude : double, orderLongitude : double) : Driver
+        + selectDriver(availableDrivers : List<Driver>, order : Order) : Driver
+    }
+
+    class FastestDriverStrategy {
+        + selectDriver(availableDrivers : List<Driver>, order : Order) : Driver
+        - getVehicleSpeedPriority(vehicleType : String) : int
+        + selectDriver(availableDrivers : List<Driver>, order : Order, deliveryDistanceKm : double) : Driver
+        + selectDriver(drivers : List<Driver>, orderLatitude : double, orderLongitude : double) : Driver
+    }
+
+    class NearestDriverStrategy {
+        + selectDriver(availableDrivers : List<Driver>, order : Order, deliveryDistanceKm : double) : Driver
+        + selectDriver(drivers : List<Driver>, orderLatitude : double, orderLongitude : double) : Driver
+        + selectDriver(availableDrivers : List<Driver>, order : Order) : Driver
+    }
+}
+
+' =====================================
+' PRICING PACKAGE
+' =====================================
+package "smartfood.service.pricing" {
+
+    interface PricingStrategy {
+        + calculateFinalPrice(order : Order) : double
+        + calculatePrice(order : Order) : double
+    }
+
+    class NormalPricingStrategy {
+        + calculateFinalPrice(order : Order) : double
+        + calculatePrice(order : Order) : double
+    }
+
+    class PeakHourPricingStrategy {
+        - surgeMultiplier : double
+        + PeakHourPricingStrategy(surgeMultiplier : double)
+        + calculateFinalPrice(order : Order) : double
+        + calculatePrice(order : Order) : double
+    }
+
+    class ExpressPricingStrategy {
+        - extraFee : double
+        + ExpressPricingStrategy(extraFee : double)
+        + calculateFinalPrice(order : Order) : double
+        + calculatePrice(order : Order) : double
+    }
+
+    class PromotionalPricingStrategy {
+        - discountPercentage : double
+        + PromotionalPricingStrategy(discountPercentage : double)
+        + getDiscountPercentage() : double
+        + setDiscountPercentage(discountPercentage : double) : void
+        + calculatePrice(order : Order) : double
+        + calculateFinalPrice(order : Order) : double
+    }
+}
+
+' =====================================
+' PAYMENT PACKAGE
+' =====================================
+package "smartfood.service.payment" {
+
+    interface PaymentService {
+        + processPayment(order : Order, amount : double) : boolean
+    }
+
+    class CashPaymentService {
+        + processPayment(order : Order, amount : double) : boolean
+    }
+}
+
+' =====================================
+' NOTIFICATION PACKAGE
+' =====================================
 package "smartfood.service.notification" {
+
+    interface OrderObserver {
+        + update(order : Order, message : String) : void
+    }
+
+    class CustomerObserver {
+        + update(order : Order, message : String) : void
+    }
+
+    class DriverObserver {
+        + update(order : Order, message : String) : void
+    }
+
+    class RestaurantObserver {
+        + update(order : Order, message : String) : void
+    }
 
     class EmailService {
         - username : String
         - password : String
         + EmailService()
         + sendEmail(toEmail : String, subject : String, body : String) : void
+        # getPasswordAuthentication() : PasswordAuthentication
+    }
+}
+
+' =====================================
+' PRESENTATION PACKAGE
+' =====================================
+package "smartfood.presentation" {
+
+    class Main {
+        + main(args : String[]) : void
     }
 
+    class OrderTestDemo {
+        + main(args : String[]) : void
+    }
 }
+
+' =====================================
+' INHERITANCE
+' =====================================
+Customer --|> User
+Manager --|> User
+
+BicycleDriver --|> Driver
+MotorcycleDriver --|> Driver
+CarDriver --|> Driver
+ElectricVehicleDriver --|> Driver
+
+StandardOrder --|> Order
+ExpressOrder --|> Order
+ScheduledOrder --|> Order
+
+' =====================================
+' IMPLEMENTATION RELATIONSHIPS
+' =====================================
+FastestDriverStrategy ..|> DriverSelectionStrategy
+NearestDriverStrategy ..|> DriverSelectionStrategy
+
+NormalPricingStrategy ..|> PricingStrategy
+PeakHourPricingStrategy ..|> PricingStrategy
+ExpressPricingStrategy ..|> PricingStrategy
+PromotionalPricingStrategy ..|> PricingStrategy
+
+CashPaymentService ..|> PaymentService
+
+CustomerObserver ..|> OrderObserver
+DriverObserver ..|> OrderObserver
+RestaurantObserver ..|> OrderObserver
+
+' =====================================
+' DOMAIN RELATIONSHIPS
+' =====================================
+Order "0..*" --> "1" Customer
+Order "0..*" --> "0..1" Driver
+Order "1" *-- "0..*" OrderItem
+OrderItem "0..*" --> "1" MenuItem
+Restaurant "1" o-- "0..*" MenuItem
+
+Order ..> OrderObserver
+
+' =====================================
+' SERVICE DEPENDENCIES
+' =====================================
+AuthService ..> User
+
+OrderService ..> Order
+OrderService ..> Customer
+OrderService ..> MenuItem
+OrderService ..> OrderItem
+OrderService ..> StandardOrder
+
+RestaurantCatalogService ..> Restaurant
+RestaurantCatalogService ..> MenuItem
+
+' =====================================
+' DRIVER STRATEGY DEPENDENCIES
+' =====================================
+DriverSelectionStrategy ..> Driver
+DriverSelectionStrategy ..> Order
+
+FastestDriverStrategy ..> Driver
+FastestDriverStrategy ..> Order
+
+NearestDriverStrategy ..> Driver
+NearestDriverStrategy ..> Order
+
+' =====================================
+' PRICING AND PAYMENT DEPENDENCIES
+' =====================================
+PricingStrategy ..> Order
+PaymentService ..> Order
+CashPaymentService ..> Order
+
+' =====================================
+' NOTIFICATION DEPENDENCIES
+' =====================================
+OrderObserver ..> Order
+CustomerObserver ..> Order
+DriverObserver ..> Order
+RestaurantObserver ..> Order
+
+' =====================================
+' PRESENTATION DEPENDENCIES
+' =====================================
+Main ..> AuthService
+Main ..> RestaurantCatalogService
+Main ..> Customer
+Main ..> Restaurant
+Main ..> MenuItem
+
+OrderTestDemo ..> Customer
+OrderTestDemo ..> MenuItem
+OrderTestDemo ..> Order
+OrderTestDemo ..> OrderItem
+OrderTestDemo ..> StandardOrder
+OrderTestDemo ..> EmailService
 
 @enduml

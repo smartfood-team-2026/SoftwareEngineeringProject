@@ -1,4 +1,5 @@
 
+
 name: SonarQube Analysis
 
 on:
@@ -8,6 +9,7 @@ on:
       - latest-version
   pull_request:
     types: [opened, synchronize, reopened]
+
 
 jobs:
   build:

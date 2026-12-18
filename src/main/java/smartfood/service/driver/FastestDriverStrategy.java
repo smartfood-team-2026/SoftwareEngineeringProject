@@ -1,6 +1,9 @@
+
 package smartfood.service.driver;
 
 import java.util.List;
+import java.util.function.Predicate;
+
 import smartfood.domain.Driver;
 import smartfood.domain.Order;
 
@@ -11,6 +14,26 @@ public class FastestDriverStrategy implements DriverSelectionStrategy {
 
     @Override
     public Driver selectDriver(List<Driver> availableDrivers, Order order) {
+        return selectFastestDriver(availableDrivers, Driver::isAvailable);
+    }
+
+    @Override
+    public Driver selectDriver(
+            List<Driver> availableDrivers,
+            Order order,
+            double deliveryDistanceKm) {
+
+        return selectFastestDriver(
+                availableDrivers,
+                driver -> driver.isAvailable()
+                        && driver.canHandleDistance(deliveryDistanceKm)
+        );
+    }
+
+    private Driver selectFastestDriver(
+            List<Driver> availableDrivers,
+            Predicate<Driver> eligibilityCondition) {
+
         if (availableDrivers == null || availableDrivers.isEmpty()) {
             return null;
         }
@@ -19,19 +42,24 @@ public class FastestDriverStrategy implements DriverSelectionStrategy {
         int highestPriority = -1;
 
         for (Driver driver : availableDrivers) {
-            if (driver.isAvailable()) {
+            if (eligibilityCondition.test(driver)) {
                 int priority = getVehicleSpeedPriority(driver.getVehicleType());
+
                 if (priority > highestPriority) {
                     highestPriority = priority;
                     fastestDriver = driver;
                 }
             }
         }
+
         return fastestDriver;
     }
 
     private int getVehicleSpeedPriority(String vehicleType) {
-        if (vehicleType == null) return 0;
+        if (vehicleType == null) {
+            return 0;
+        }
+
         switch (vehicleType) {
             case "Car":
             case "Electric Vehicle":
@@ -46,29 +74,10 @@ public class FastestDriverStrategy implements DriverSelectionStrategy {
     }
 
     @Override
-    public Driver selectDriver(List<Driver> availableDrivers, Order order, double deliveryDistanceKm) {
-        if (availableDrivers == null || availableDrivers.isEmpty()) {
-            return null;
-        }
-
-        Driver fastestDriver = null;
-        int highestPriority = -1;
-
-        for (Driver driver : availableDrivers) {
-            if (driver.isAvailable() && driver.canHandleDistance(deliveryDistanceKm)) {
-                int priority = getVehicleSpeedPriority(driver.getVehicleType());
-
-                if (priority > highestPriority) {
-                    highestPriority = priority;
-                    fastestDriver = driver;
-                }
-            }
-        }
-
-        return fastestDriver;
+    public Driver selectDriver(
+            List<Driver> drivers,
+            double orderLatitude,
+            double orderLongitude) {
+        return null;
     }
-	@Override
-	public Driver selectDriver(List<Driver> drivers, double orderLatitude, double orderLongitude) {
-		return null;
-	}
 }
